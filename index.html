@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow: hidden;
+        }
+
+        #container {
+            width: 100%;
+        }
+
+        #toolBar {
+            width: 100%;
+            height: 70px;
+            background-color: #444;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding-left: 5cqh;
+            position: relative;
+        }
+
+        #stroke,
+        #lWidth,
+        #back {
+            margin-right: 80px;
+        }
+
+        #lWidth {
+            width: 100px;
+        }
+
+        button {
+            position: absolute;
+            padding: 8px 15px;
+            border: 0;
+            border-radius: 9999px;
+        }
+
+        #download {
+            right: 100px;
+        }
+
+        #reset {
+            right: 220px;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="container">
+        <div id="toolBar">
+            <label for="stroke">Brush Color</label>
+            <input type="color" id="stroke" value="#000000" />
+            <label for="lWidth">Brush Size</label>
+            <input type="number" id="lWidth" value="2" min="1" max="50" />
+            <label for="back">background Color</label>
+            <input type="color" id="back" value="#FFFFFF" />
+            <button id="reset">Clear</button>
+            <button id="download">Download</button>
+        </div>
+        <canvas></canvas>
+    </div>
+
+    <script>
+        const canvas = document.querySelector('canvas')
+        let toolBar = document.getElementById('toolBar')
+        const ctx = canvas.getContext('2d')
+        canvas.height = window.innerHeight - toolBar.offsetHeight
+        canvas.width = window.innerWidth
+        let startX;
+        let startY;
+        let canX = canvas.offsetLeft
+        let canY = canvas.offsetTop
+        let isDown = false
+
+        toolBar.addEventListener('change', e => {
+            if (e.target.id === 'stroke') {
+                ctx.strokeStyle = e.target.value
+            }
+            if (e.target.id === 'lWidth') {
+                ctx.lineWidth = e.target.value
+            }
+            if (e.target.id === 'back') {
+                canvas.style.backgroundColor = e.target.value
+            }
+        })
+
+        document.getElementById('reset').addEventListener('click', () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height)
+        })
+
+        document.getElementById('download').addEventListener('click', e => {
+            let link = document.createElement('a')
+            link.download = 'drawing.png'
+            link.href = canvas.toDataURL()
+            link.click()
+        })
+
+        canvas.addEventListener('mousedown', e => {
+            isDown = true
+            startX = e.clientX
+            startY = e.clientY
+        })
+
+        canvas.addEventListener('mousemove', e => {
+            if (!isDown) return
+            ctx.lineTo(e.clientX, e.clientY - canY)
+            ctx.stroke()
+        })
+
+        canvas.addEventListener('mouseup', e => {
+            isDown = false
+            ctx.beginPath()
+        })
+    </script>
+</body>
+
+</html>
